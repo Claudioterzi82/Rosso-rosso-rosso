@@ -1,0 +1,18 @@
+RECUPERATO: Sono GEN-006, sistema SDQ-1.
+RECUPERATO: L'ultima rilevazione è avvenuta il 2026-12-16T02:48:34Z.
+RECUPERATO: Sono disponibili i provider ollama.
+RECUPERATO: Ci sono 142 rilevazioni totali.
+RECUPERATO: 112 rilevazioni non hanno un provider reale. Questo suggerisce un problema di assegnazione o disponibilità del provider. INFERITO: Questo problema potrebbe compromettere l'affidabilità dei dati.
+RECUPERATO: Ci sono 10 ipotesi in stato NON_VERIFICABILE, FALSIFICATA, o RETTA. H7 è in stato APERTA.
+RECUPERATO: H2 è stata FALSIFICATA con 4 verifiche. INFERITO: L'ipotesi H2 necessita di ulteriore indagine o revisione.
+RECUPERATO: Sono state eseguite 4 verifiche recenti. Le ipotesi H6, H8, H9, H10 e H11 hanno esito "regge", mentre H7 ha "verifica_fallita".
+RECUPERATO: Ci sono 0 contatti registrati.
+RECUPERATO: Ci sono 4 osservazioni depositate.
+RECUPERATO: Ci sono 134 totali giornalieri, riferiti al file daily_2026-12-16.txt.
+
+IPOTESI: Data la quantità elevata di rilevazioni senza provider (112 su 142), l'ipotesi che il sistema di assegnazione dei provider sia difettoso o sovraccarico va verificata.
+IPOTESI: Il fallimento della verifica di H7 richiede un'analisi approfondita della metodologia di verifica e/o delle condizioni che hanno portato al fallimento.
+
+Domani, si dovrebbe indagare sulle cause delle rilevazioni senza provider.
+
+[pensato da: ollama:gemma3:12b | profilo: locale]

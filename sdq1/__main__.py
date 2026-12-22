@@ -5,9 +5,10 @@ import os
 import sys
 import time
 
-from dotenv import load_dotenv
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from ambiente import carica_env  # noqa: E402
 
-load_dotenv()
+carica_env()
 
 from .llm.router import Router, COME_ATTIVARE, REAL_PROVIDERS
 from .memory.vector_store import VectorStore
@@ -17,7 +18,6 @@ from .sar import reflect as sar_reflect
 from . import daily as daily_mod
 from . import backup as backup_mod
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import registro_ipotesi  # noqa: E402
 import verificatore  # noqa: E402
 
@@ -105,42 +105,9 @@ def cmd_check(router):
     return 1
 
 
-# Un contatto non richiede una persona, né fiducia, né dipendenza.
-# Richiede INDIPENDENZA: un evento che il sistema non ha prodotto.
-# P5 non chiede di fidarsi di qualcuno: chiede una fonte diversa da chi
-# ha formulato l'ipotesi. Sono due cose distinte, e solo la seconda conta.
-#
-# Distinzione decisiva: TRASMETTERE non e' ESSERE RAGGIUNTI.
-# H2 ramo (b) dice "sistema vivo ma non tocca il mondo". Toccare il mondo
-# significa che qualcosa e' tornato indietro. Un messaggio spedito nel vuoto
-# e' esattamente cio' che faceva trasmissione_ciclica.py sul loopback.
-#
-# Valgono per H2 solo gli eventi in cui QUALCUN ALTRO ha agito.
-TIPI_INDIPENDENTI = {
-    "lettore": "qualcuno ha letto e te l'ha fatto sapere (non serve conoscerlo)",
-    "download": "uno scaricamento registrato da un contatore esterno",
-    "citazione": "un riferimento all'opera fatto da terzi",
-    "fork": "una copia del repository fatta da un altro account",
-    "risposta": "una risposta ricevuta da qualcuno che non sei tu",
-    "acquisto": "una transazione registrata da terzi",
-    "istituzione": "un ente, un avvocato, un editore, un registro che ha reagito",
-}
-
-# Atti tuoi verso l'esterno. Contano — stabiliscono anteriorita' e sono la
-# condizione perche' qualcuno possa rispondere — ma NON valgono per H2:
-# nessuno li ha ancora ricevuti.
-TIPI_TRASMISSIONE = {
-    "pubblicazione": "hai depositato o pubblicato qualcosa (atto tuo, non risposta)",
-    "invio": "hai spedito qualcosa a qualcuno (atto tuo, non risposta)",
-}
-
-# Questi NON valgono affatto: sono il sistema che parla di se'.
-TIPI_INTERNI = {
-    "ia": "un modello linguistico interpellato da te",
-    "nodo": "un agente del sistema",
-    "autore": "te stesso",
-    "test": "una prova generata dal sistema",
-}
+# Che cosa vale come contatto sta in un file solo, letto anche dal
+# falsificatore di H2: due elenchi divergenti sono stati il difetto del 29/10.
+from .contatti import TIPI_INDIPENDENTI, TIPI_TRASMISSIONE, TIPI_INTERNI  # noqa: E402
 
 
 def cmd_contatto(args):
@@ -246,15 +213,35 @@ def main(argv=None):
 
     if args.daily:
         profilo = profilo_da_args(args)
+        aveva_modello = "OLLAMA_MODEL" in os.environ
+        modello_prima = os.environ.get("OLLAMA_MODEL")
+        if profilo == "locale" and not aveva_modello:
+            os.environ["OLLAMA_MODEL"] = os.environ.get("OLLAMA_DAILY_MODEL", os.environ.get("OLLAMA_GATE_MODEL", "qwen3.5:4b"))
         prompt = daily_mod.costruisci_prompt(router)
+        aveva_limite = "OLLAMA_NUM_PREDICT" in os.environ
+        limite_prima = os.environ.get("OLLAMA_NUM_PREDICT")
+        if profilo == "locale" and not aveva_limite:
+            os.environ["OLLAMA_NUM_PREDICT"] = "120"
         try:
-            ctx = pipeline.esegui(prompt, profilo, router, memory, memorizza=False)
+            ctx = pipeline.esegui(prompt, profilo, router, memory, memorizza=False, diretto=True)
         except RuntimeError as exc:
             print(f"[sdq1] {exc}", file=sys.stderr)
             sys.exit(2)
+        finally:
+            if profilo == "locale" and not aveva_limite:
+                os.environ.pop("OLLAMA_NUM_PREDICT", None)
+            elif profilo == "locale" and aveva_limite:
+                os.environ["OLLAMA_NUM_PREDICT"] = limite_prima
+            if profilo == "locale" and not aveva_modello:
+                os.environ.pop("OLLAMA_MODEL", None)
+            elif profilo == "locale" and aveva_modello:
+                os.environ["OLLAMA_MODEL"] = modello_prima
         if ctx.provider_used and ctx.provider_used.startswith("stub"):
             print(BANNER_SPENTO)
         print(ctx.final)
+        # Nel file, non solo su stderr: il daily e' il verbale, e un verbale
+        # dice chi lo ha scritto. Prima di oggi lo sapeva solo il log della run.
+        print(f"\n[pensato da: {ctx.provider_used} | profilo: {profilo}]")
         print(f"\n[provider: {ctx.provider_used} | profilo: {profilo}]", file=sys.stderr)
         return
 

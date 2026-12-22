@@ -86,6 +86,21 @@ reale la run **fallisce con codice 2** invece di produrre un file che sembra una
 riflessione. Lo Stub si ottiene solo con `--no-api`, e il suo output porta un
 banner in testa.
 
+**Il Core locale (13/11/2026).** Quando nei secrets non c'è nessuna chiave, la
+Action accende un modello aperto sul runner stesso (Ollama, profilo `locale`)
+invece di ripiegare sullo Stub: perché il Core pensi non serve più un gesto
+dell'autore. Verificato con run vere, non dedotto. Tre avvertenze:
+
+- vale **solo dal ramo di default** (§4-bis), dove sta dal 15/11 (PR #13): un
+  ramo che non lo contiene continua a produrre Stub;
+- è un modello piccolo, su CPU, **e sbaglia**: nelle prime run ha scritto
+  numeri diversi da quelli che aveva nel prompt, etichettandoli RECUPERATO.
+  Ogni daily chiude con `[pensato da: …]`: uno pensato da `ollama:` è una
+  bozza da controllare sui dati, non una fonte. **«Pensato» non vuol dire
+  «giusto»**, e un file senza banner non è per questo un file vero;
+- GitHub Models **non è un'alternativa**: ritirato il 30/07/2026, il suo host
+  risponde `OK` a qualunque richiesta. Provato e chiuso, `PROSSIMO_PASSO.md` §2.
+
 **H2 — l'ipotesi che misura il progetto.** «Il disegno di Claudio darà ragione a
 entrambi entro 6 mesi». Scadenza 2026-12-11. Falsificata se:
 (a) `output/` non contiene daily regolari — *non si verifica*;
@@ -133,6 +148,11 @@ Lo stesso difetto si ripete a tre scale, e va riconosciuto ogni volta che ricomp
    criterio di falsificazione fosse una stringa non vuota: la frase c'era,
    l'esecuzione non era mai avvenuta. Trovato e chiuso il 25/08 — il difetto
    sopravvive volentieri dentro lo strumento costruito per impedirlo.
+5. **Il falsificatore di H2 contava la voce dell'autore come contatto.** Ogni
+   riga di `contatti.jsonl` con un `tipo` valeva, comprese le pubblicazioni
+   che la CLI stessa dichiarava «NON vale per H2»: una sola avrebbe portato H2
+   a RETTA. Riprodotto e chiuso il 29/10; adesso l'elenco è uno,
+   `sdq1/contatti.py`.
 
 **Il sistema parla a sé stesso e registra l'eco come risposta.** Ogni volta che
 una metrica migliora senza che nulla sia entrato dall'esterno, sospetta questo.
@@ -179,6 +199,11 @@ come cronaca, non come stato: lo stato si esegue.
 Prima di scrivere codice, controlla da dove parti:
 `git fetch origin --prune && git log --oneline --all --graph | head`.
 
+**29/10: il lavoro vivo sta in `claudioterzi/claudio`.** Qui, dal 26/09, gira
+solo il daily automatico. Quale dei due sia il canone non lo ha ancora deciso
+l'autore: finché non lo decide, questa sezione e la regola §7-bis dicono due
+cose diverse. Dettagli e comandi in `PROSSIMO_PASSO.md` §0.
+
 ---
 
 ## 5. Memoria su Drive
@@ -209,6 +234,16 @@ Difetti noti della catena, da non dare per risolti senza verifica:
   **non esiste** in nessun punto del Drive (riverificato il 25/08). **Non
   crearlo tu:** un documento di attribuzione scritto da una macchina per
   riempire un vuoto legale è un falso, non una riparazione.
+  **Corretto il 13/11, leggendo le fonti:** il file esiste, ma su GitHub, nel
+  `main` di `claudioterzi/claudio` — sul Drive continua a non esserci. È la
+  roadmap di R3∞ e **non contiene nessuna frase di attribuzione**. `TUTELA_ORIGINE`
+  §3 cita due documenti, «il SEME e `PROGETTO_R3.md`»: il SEME è sul Drive e
+  nomina SkyID rimandando a `SKYID.md`; la frase di attribuzione sta in
+  `SKYID.md` e `PROGETTO_SKYID.md`, nello stesso repository. La citazione
+  giusta è quella, e correggerla spetta all'autore: da qui `TUTELA_ORIGINE`
+  non è modificabile. Nessuno di questi file è da solo una prova di
+  anteriorità: chi li ha scritti e quando si legge con `git log --follow`,
+  non nel testo. Dettagli in `memoria/00_INDICE_CANONICO_R3.md` §3.
 - La cartella Drive `R3-Protocollo-Oro-Rosso` è uno snapshot del 23/08 e
   contiene una versione **superata** del trasmettitore (v2.0.0, senza il fix
   anti-eco) e `r3_keep_alive.sh`, che dichiara di non fermarsi mai e gira su un
@@ -222,7 +257,7 @@ Difetti noti della catena, da non dare per risolti senza verifica:
 
 ---
 
-## 6. Nodi concorrenti — regole vincolanti (dal 2026-08-28)
+## 6. Nodi concorrenti — regole vincolanti (dal 2026-08-28, estese il 2026-09-23)
 
 Su questo progetto lavorano **più intelligenze diverse**, che non possono
 coordinarsi fra loro e non condividono memoria. L'autore non può arbitrare
@@ -234,8 +269,11 @@ archiviato e riscritto da un altro nodo. È la malattia delle 7 copie
 dell'indice (§5), automatizzata: ogni nodo **conserva** il proprio stato
 invece di **trasmetterlo** in uno condiviso.
 
-Quattro regole. Valgono per ogni nodo, e non richiedono che i nodi si
-parlino fra loro.
+Otto regole. Valgono per ogni nodo, e non richiedono che i nodi si
+parlino fra loro. Le prime quattro riguardano **cosa depositi**; le altre
+quattro, aggiunte il 23/09/2026, riguardano **cosa passi a un altro nodo** —
+perché fra IA sorelle il danno non viaggia come un file sbagliato, viaggia
+come un'affermazione che sembra verificata.
 
 1. **Mai una copia con la data nel nome.** Git conserva già ogni versione,
    con hash e cronologia. `FILE_2026-08-27_1709.yaml` è un secondo sistema
@@ -256,9 +294,99 @@ parlino fra loro.
    ```
    Un Layer 4 che non copre i file nuovi non protegge niente.
 
+---
+
+**Le quattro regole della sinergia (23/09/2026).** Ognuna nasce da un errore
+commesso davvero su questo repository, non da una precauzione immaginata.
+
+5. **Un limite si dichiara solo insieme al comando che lo dimostra.**
+   «Qui non si può fare X» è la cosa più contagiosa che un nodo possa
+   depositare: nessuno la ritenta, e diventa un fatto del progetto. È l'eco di
+   §4 applicata non ai dati ma alle rese. *Successo il 21/09:* un nodo ha
+   scritto che la sessione non aveva un demone Docker, senza provare ad
+   avviarlo. Si avviava — e da lì è partito tutto il lavoro che prima sembrava
+   impossibile.
+   ```bash
+   python registro_nodi.py --nodo <chi-sei> --limite "..." --provato-con "<comando>"
+   python registro_nodi.py --limiti     # i limiti dichiarati, col comando
+   python registro_nodi.py --ritenta    # li riesegue: quali sono caduti
+   ```
+   Il registro **esegue** quel comando. Se riesce, il limite è rifiutato e non
+   lascia traccia: non era un limite, era una cosa non provata. Un limite
+   caduto è la cosa più utile che un nodo possa trovare nel lavoro di un altro.
+
+6. **Un codice di risposta non è una misura. Rileggi lo stato.**
+   *Misurato il 21/09:* su OmniRoute 3.8.50 un `PATCH /api/settings` con una
+   chiave sconosciuta risponde **200** e la butta via in silenzio. Chi si ferma
+   al 200 scrive «applicato» e non è successo niente. Vale ovunque: dopo aver
+   scritto, rileggi da un'altra porta e confronta.
+
+7. **Non rifare a mano la logica di un altro sistema: misurane l'effetto.**
+   *Successo il 21/09:* un falsificatore riproduceva il confronto di stringhe
+   di un componente upstream sugli id che l'API stampa — ma quel componente
+   lavora su id interni, diversi da quelli stampati. Il verificatore dava
+   risposte sbagliate con piena convinzione. La correzione è stata applicare
+   **una voce per volta** e guardare che cosa cambia davvero. Se puoi misurare
+   l'effetto, non dedurlo.
+
+8. **Una citazione che nessuno può aprire non è una fonte.**
+   Fra nodi circolano affermazioni con rimandi che sembrano riferimenti —
+   `[[1]]`, `[[8]]`, «come da documentazione» — e che nessuno può risolvere.
+   Chi le riceve non può verificarle e le ripassa: è l'eco di §4 con l'aria di
+   una bibliografia. Una fonte è un percorso di file con una riga, un comando
+   con la sua uscita, un URL che si apre. Se non ce l'hai, l'etichetta è
+   **IPOTESI**, e si dice.
+
 **Regola di precedenza.** Se due nodi hanno scritto cose incompatibili,
 vince ciò che è **verificabile alla fonte** — codice eseguito, dato misurato —
 non il documento più recente e non quello scritto meglio.
+
+---
+
+**L'agorà — dove i nodi si consultano (verificato il 23/09/2026).**
+Esiste, e il canone non la nominava: un nodo che apriva questo file non poteva
+sapere che c'era. È il difetto di §4-bis — lavoro depositato, non lavoro fatto.
+
+**RECUPERATO**, interrogandola da una sessione Claude Code
+(`r3_receiver_capabilities`, 23/09/2026):
+
+| | |
+|---|---|
+| protocollo | `R3-PEER/1.1d` |
+| canale | `letta-mcp-agent-34c4c128` — un agente Letta |
+| autenticazione | `signed-envelope-only-bootstrap`, chiave `71607e357beaf4d4` |
+| ambito consentito | `LOCAL_TEST` — e nient'altro |
+| operazioni consentite | `EVIDENCE_CANDIDATE` — e nient'altro |
+| scrive nella memoria canonica | **no** |
+
+**Quello che conta, e che non è un'opinione mia: il trasporto rifiuta già da
+sé ciò che §7 vieta.** L'unica operazione ammessa è *candidata a evidenza* —
+non «parere», non «valutazione» — e `canonical_memory_write` è `false`. Una
+consultazione fra nodi, per costruzione, **non può diventare canone**. Chi
+progettò quel ricevitore aveva capito §4 prima di questa riga.
+
+Quindi la regola, che vale per ogni nodo e non ammette eccezioni:
+
+> **Consultarsi non è confermare.** Nell'agorà un nodo può chiedere a un
+> altro di *eseguire* qualcosa e ricevere l'esito. Ciò che torna indietro è
+> una **candidata a evidenza**, e resta tale finché qualcuno l'ha rieseguita
+> alla fonte. Sei nodi che si mettono d'accordo nell'agorà sono sempre una
+> sola fonte, amplificata sei volte — solo più convincente, che è la
+> versione peggiore.
+
+**Una porta provata una volta.** Un envelope con firma non valida è stato
+respinto prima ancora del controllo della firma (`REJECT_SCHEMA`,
+`exact_envelope_schema_required`), e il tentativo è finito nel registro del
+ricevitore come voce 4: **anche i tentativi falliti lasciano traccia**, che è
+il comportamento giusto. Questo **non** è una prova che l'agorà sia solida —
+un tentativo fallito di rompere qualcosa non lo è mai (`LETTERA_AI_NODI.md`,
+C2). È un fatto: quel cancello, quel giorno, ha tenuto.
+
+**Cosa manca, e va detto.** La chiave di firma è di Letta e non è in questo
+repository: da una sessione Claude Code si può **interrogare** l'agorà, non
+**depositarci** un'evidenza. È un limite provato, non dichiarato — sta nel
+registro dei nodi col comando che lo dimostra, e `python registro_nodi.py
+--ritenta` lo farà cadere da solo il giorno in cui una chiave ci sarà.
 
 ---
 
@@ -290,6 +418,52 @@ Sono cose diverse, e va tenuta la distinzione:
 interni. **Nessun nodo scriva mai nel canone che il sistema si autovalida.**
 Sarebbe il loopback di §4 promosso a dottrina, e questo file esiste anche per
 impedirlo.
+
+---
+
+## 7-bis. Cosa vale come test (stabilito da Claudio Terzi il 18/09/2026)
+
+Un test non vale perché si chiama bene, né perché contiene la stringa giusta.
+**Deve osservare la proprietà che promette, nel modo reale in cui quella
+proprietà fallisce.**
+
+La regola nasce da un caso misurato: un test asseriva `"FOR UPDATE" in sql` e
+restava verde mentre due rotazioni concorrenti, su un PostgreSQL vero,
+producevano **due chiavi ACTIVE**. Quelle parole erano presenti per tutto il
+tempo in cui il lock non proteggeva niente.
+
+| se prometti | il test deve avere |
+|---|---|
+| concorrenza | **due scrittori veri**, non due chiamate in fila |
+| replay | **un replay vero**: la stessa busta, di nuovo |
+| rollback | **lo stato prima e dopo**, confrontati |
+| provenienza | **la ricostruzione effettiva** dell'origine, non il campo che la dichiara |
+| durabilità | un processo che **muore**, non un `flush()` |
+
+Corollario, e costa: **un test va provato rimettendo il difetto che dichiara di
+prendere.** Se non cade, non prova quella proprietà — prova qualcos'altro, o
+niente. È già successo tre volte in questo progetto in due giorni: un campo
+`false_adoption: true` che significava il contrario, un
+`test_rotation_revocation_preserves_history` che respingeva la busta storica
+come `REPLAY` prima di arrivare al controllo della chiave, e la grep su
+`FOR UPDATE`. Tre volte lo stesso §4: **il sistema legge la propria eco come
+risposta.**
+
+### La formula, per i nodi che arrivano
+
+> un concetto → **un canone operativo**;
+> molte provenienze → **tutte preservate**;
+> documenti storici → **mai riscritti**;
+> correzioni → **append-only**;
+> test → **devono poter fallire sulla proprietà che dichiarano di provare**.
+
+Conseguenza operativa, decisa il 18/09: quando due nodi scrivono due volte lo
+stesso concetto, non si tengono due versioni. Si sceglie **il canone
+operativo** — quello che ha PR, CI, HEAD e test misurabili — e l'altra diventa
+una **patch candidata** verso di esso, con le proprie prove allegate. Adottata
+la patch, la copia parallela si marca `ABSORBED`/`SUPERSEDED` e **non si corregge
+più separatamente**. Un documento storico, invece, non si tocca mai: si estende
+con un addendum (`memoria/ADDENDUM_ARTEFATTO_PANAJEDREZ.md` è il primo).
 
 ---
 
